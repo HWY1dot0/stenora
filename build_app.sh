@@ -1,30 +1,30 @@
 #!/bin/zsh
-# 编译 MeetCap.swift 并打包成 ~/Applications/MeetCap.app
+# 编译 Stenora.swift 并打包成 ~/Applications/Stenora.app
 set -e
 cd "$(dirname "$0")"
 
-# 自己用可 export MEETCAP_BUNDLE_ID=com.<你的名字>.meetcap; 改了 ID 要重新授权麦克风/系统录音
-BUNDLE_ID="${MEETCAP_BUNDLE_ID:-com.example.meetcap}"
+# 自己用可 export STENORA_BUNDLE_ID=com.<你的名字>.stenora; 改了 ID 要重新授权麦克风/系统录音
+BUNDLE_ID="${STENORA_BUNDLE_ID:-com.example.stenora}"
 
 # audiotap 不进仓库, 源码比二进制新(或缺失)时重编
 if [[ audiotap.swift -nt audiotap ]]; then
     swiftc -O audiotap.swift -o audiotap
 fi
-swiftc -O -parse-as-library MeetCap.swift -o MeetCap
+swiftc -O -parse-as-library Stenora.swift -o Stenora
 
-APP=~/Applications/MeetCap.app
+APP=~/Applications/Stenora.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
-mv MeetCap "$APP/Contents/MacOS/MeetCap"
+mv Stenora "$APP/Contents/MacOS/Stenora"
 
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleExecutable</key><string>MeetCap</string>
+    <key>CFBundleExecutable</key><string>Stenora</string>
     <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
-    <key>CFBundleName</key><string>MeetCap</string>
+    <key>CFBundleName</key><string>Stenora</string>
     <key>CFBundleShortVersionString</key><string>0.1.0</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>LSMinimumSystemVersion</key><string>14.4</string>
@@ -38,7 +38,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
 EOF
 
 # 让 app 找到本仓库里的管线脚本(仓库挪了位置就重跑本脚本)
-plutil -insert MeetCapScript -string "$PWD/meeting_recorder.py" "$APP/Contents/Info.plist"
+plutil -insert StenoraScript -string "$PWD/meeting_recorder.py" "$APP/Contents/Info.plist"
 
 codesign --force --sign - "$APP"
 echo "打包完成: $APP"

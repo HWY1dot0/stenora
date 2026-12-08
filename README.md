@@ -1,4 +1,4 @@
-# MeetCap
+# Stenora
 
 简体中文 | [English](README.en.md)
 
@@ -23,15 +23,15 @@ macOS 菜单栏会议录音工具：同时录系统声音（会议对方）和�
 ## 安装
 
 ```sh
-git clone https://github.com/HWY1dot0/meetcap.git
-cd meetcap
+git clone https://github.com/HWY1dot0/stenora.git
+cd stenora
 ./build_app.sh
-open ~/Applications/MeetCap.app
+open ~/Applications/Stenora.app
 ```
 
-`build_app.sh` 会编译 `audiotap`（系统声音抓取）和菜单栏应用，安装到 `~/Applications/MeetCap.app`，并记下本仓库的位置；仓库挪了位置就重跑一次。首次录音时 macOS 会请求麦克风和系统录音权限。
+`build_app.sh` 会编译 `audiotap`（系统声音抓取）和菜单栏应用，安装到 `~/Applications/Stenora.app`，并记下本仓库的位置；仓库挪了位置就重跑一次。首次录音时 macOS 会请求麦克风和系统录音权限。
 
-可选：`MEETCAP_BUNDLE_ID=com.yourname.meetcap ./build_app.sh` 自定义应用 ID（默认 `com.example.meetcap`；改 ID 后需重新授权）。
+可选：`STENORA_BUNDLE_ID=com.yourname.stenora ./build_app.sh` 自定义应用 ID（默认 `com.example.stenora`；改 ID 后需重新授权）。
 
 ## 使用
 
@@ -83,7 +83,7 @@ open ~/Applications/MeetCap.app
 
 ## 同时录两个会
 
-MeetCap 默认录这台 Mac 上所有程序混在一起的声音。同时听两个会时，可以让每个会只录自己那个应用，声音互不串：
+Stenora 默认录这台 Mac 上所有程序混在一起的声音。同时听两个会时，可以让每个会只录自己那个应用，声音互不串：
 
 - 第一场已经在录（录全部声音也行）时，点菜单里的「再录一个会（分开录）」，选第二个会所在的应用。新的一场只录这个应用；原来录全部声音的那场从这一刻起自动不再收它。
 - 也可以两场都用「只录一个应用」开始。
@@ -102,7 +102,7 @@ MeetCap 默认录这台 Mac 上所有程序混在一起的声音。同时听两�
 
 **谁在说话是按声音分的，不是让 AI 看文字猜的。** 录音期间每块音频在本机做一次说话人分辨（[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)，声纹只在内存里比对，不上传也不落盘），全场统一编号，支持多人。分出人之后，再让清稿模型根据内容（自我介绍、互相称呼、主持人介绍）认名字：认得出的标名字，认不出的标「发言人 A / B…」。只听出一个人时不标代称。
 
-- 首次使用会自动下载两个模型到 `~/Library/Application Support/MeetCap/models/`，共约 34 MB，校验 sha256 后离线运行。下载失败或没下完时照常录音出纪要，只是那一场不标说话人。
+- 首次使用会自动下载两个模型到 `~/Library/Application Support/Stenora/models/`，共约 34 MB，校验 sha256 后离线运行。下载失败或没下完时照常录音出纪要，只是那一场不标说话人。
 - 线上会议只分「会议声音」这一轨，麦克风轨就是你自己；现场会模式分麦克风轨。
 - 几个人同时说话、只有一两秒的插话，可能归错人或不单独成段。名字来自模型对内容的判断，重要场合请核对。
 - 不需要时加 `--no-speakers`。
@@ -142,7 +142,7 @@ MODELS=快的模型名,强的模型名     # 可不填，不填就列出该接�
 
 ## 完成后钩子
 
-想在每场会议结束后自动做点事（把纪要归档到笔记库、发到某个地方），放一个可执行文件到 `~/Library/Application Support/MeetCap/on_done`：
+想在每场会议结束后自动做点事（把纪要归档到笔记库、发到某个地方），放一个可执行文件到 `~/Library/Application Support/Stenora/on_done`：
 
 ```sh
 #!/bin/sh
@@ -150,13 +150,13 @@ MODELS=快的模型名,强的模型名     # 可不填，不填就列出该接�
 cp "$1/minutes.md" ~/Documents/Notes/"$(basename "$1").md"
 ```
 
-完整版纪要落盘后，MeetCap 以会议文件夹为唯一参数在后台运行它。没有这个文件就什么都不做；钩子出错不影响录音和纪要。删掉文件即停用。
+完整版纪要落盘后，Stenora 以会议文件夹为唯一参数在后台运行它。没有这个文件就什么都不做；钩子出错不影响录音和纪要。删掉文件即停用。
 
 ## 隐私
 
 - 原始音频和语音识别只在本机进行。启用 AI 时，转录文字会发给所选模型。
 - 命令行通道在临时空目录里调用，不给工具、不加载你的配置、插件和 MCP。
-- API key 和其他 AI 配置只存在本机 `~/Library/Application Support/MeetCap/config.json`（权限 600，仅你的账户可读），不进仓库。
+- API key 和其他 AI 配置只存在本机 `~/Library/Application Support/Stenora/config.json`（权限 600，仅你的账户可读），不进仓库。
 - AI 调用失败时原始转录照常保留，日志里不记录转录内容。
 
 ## 测试
@@ -174,7 +174,7 @@ python3 -m unittest -v test_meeting_recorder.py
 - **个人使用免费，包括工作中使用。** 自己决定装在自己用的电脑上，录工作会议、客户会议都可以，不需要授权。
 - **非商业用途免费。** 学习、研究、爱好，以及学校、公益和政府机构使用。
 
-以下情况需要另行取得商业授权，请[开一个 issue](https://github.com/HWY1dot0/meetcap/issues) 联系：
+以下情况需要另行取得商业授权，请[开一个 issue](https://github.com/HWY1dot0/stenora/issues) 联系：
 
 - **公司统一部署。** 由公司或机构给员工安装、分发、统一管理，或要求员工使用。
-- **拿去做生意。** 把 MeetCap 或基于它的产品、服务收费提供给别人，或集成进商业产品。
+- **拿去做生意。** 把 Stenora 或基于它的产品、服务收费提供给别人，或集成进商业产品。

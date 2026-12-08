@@ -1,11 +1,11 @@
-# MeetCap
+# Stenora
 
 [简体中文](README.md) | English
 
 A meeting recorder that lives in the macOS menu bar. It records system audio (the other side of the call) and your microphone at the same time, transcribes on-device with `mlx-whisper` as the meeting goes, keeps a rolling outline of key points while recording, and after you stop has GPT or Claude read the whole transcript and write structured minutes.
 
 - Recording and speech recognition run entirely on your Mac. The raw audio is never uploaded.
-- Models are picked automatically by default: before recording, MeetCap checks which AI this Mac can reach, then uses a fast one for cleanup and the strongest one for the minutes. Nothing to configure.
+- Models are picked automatically by default: before recording, Stenora checks which AI this Mac can reach, then uses a fast one for cleanup and the strongest one for the minutes. Nothing to configure.
 - Works with GPT, Claude, and any OpenAI-compatible API (Kimi, DeepSeek, Gemini, Qwen, Zhipu, OpenRouter…). Cleanup and minutes can use different providers.
 - GPT and Claude can go through a command-line tool you are already signed in to (`codex` / `claude`, reusing your subscription), or through your own API key with pay-as-you-go billing.
 - A quick version of the minutes is ready the moment you stop. The full version replaces it about two minutes later.
@@ -25,15 +25,15 @@ A meeting recorder that lives in the macOS menu bar. It records system audio (th
 ## Install
 
 ```sh
-git clone https://github.com/HWY1dot0/meetcap.git
-cd meetcap
+git clone https://github.com/HWY1dot0/stenora.git
+cd stenora
 ./build_app.sh
-open ~/Applications/MeetCap.app
+open ~/Applications/Stenora.app
 ```
 
-`build_app.sh` compiles `audiotap` (system audio capture) and the menu bar app, installs it to `~/Applications/MeetCap.app`, and remembers where this repository lives. If you move the repository, run it again. On the first recording macOS asks for microphone and system audio recording permission.
+`build_app.sh` compiles `audiotap` (system audio capture) and the menu bar app, installs it to `~/Applications/Stenora.app`, and remembers where this repository lives. If you move the repository, run it again. On the first recording macOS asks for microphone and system audio recording permission.
 
-Optional: `MEETCAP_BUNDLE_ID=com.yourname.meetcap ./build_app.sh` sets a custom bundle ID (default `com.example.meetcap`; changing it means granting permissions again).
+Optional: `STENORA_BUNDLE_ID=com.yourname.stenora ./build_app.sh` sets a custom bundle ID (default `com.example.stenora`; changing it means granting permissions again).
 
 ## Usage
 
@@ -69,7 +69,7 @@ Auto only chooses among the models you have ticked. If none of the above is avai
 
 **You decide which models appear in the dropdowns.** A lot of models may be detected (older versions on your Codex account, dozens returned by some API). By default only each provider's "fast → strongest" tiers are ticked. For other AI, the models listed in `MODELS` are ticked by default, or the first three if you listed none. The rest sit under Manage… (管理…) in settings, where you can tick or untick them at any time; "Recommended only" (只留推荐) restores the default.
 
-The list of available models comes from real detection. For Codex, MeetCap reads the list of models your account can use, which Codex maintains itself. With an API key or another AI, it asks the API for its model list. The Claude command line uses the aliases `haiku` / `sonnet` / `opus` / `fable`, which always point to the latest version. You can also type a model name by hand in settings. When going through the Anthropic API, if Sonnet, Opus or Fable is refused by a safety classifier, the server retries with another model automatically.
+The list of available models comes from real detection. For Codex, Stenora reads the list of models your account can use, which Codex maintains itself. With an API key or another AI, it asks the API for its model list. The Claude command line uses the aliases `haiku` / `sonnet` / `opus` / `fable`, which always point to the latest version. You can also type a model name by hand in settings. When going through the Anthropic API, if Sonnet, Opus or Fable is refused by a safety classifier, the server retries with another model automatically.
 
 ## Minutes template
 
@@ -85,7 +85,7 @@ The template only affects the final minutes. The quick outline that updates duri
 
 ## Recording two meetings at once
 
-By default MeetCap records everything playing on the Mac, mixed together. When you are listening to two meetings at once, each recording can capture only its own app so the audio does not cross over:
+By default Stenora records everything playing on the Mac, mixed together. When you are listening to two meetings at once, each recording can capture only its own app so the audio does not cross over:
 
 - While the first meeting is recording (recording all audio is fine), click "Record another meeting, separately" (再录一个会（分开录）) and pick the app the second meeting is in. The new recording captures only that app, and from that moment the first one, if it was recording all audio, stops picking that app up.
 - You can also start both with "Record one app only" (只录一个应用).
@@ -104,7 +104,7 @@ Limitations:
 
 **Speakers are told apart by voice, not guessed by an AI from the text.** During recording, each audio chunk goes through on-device speaker diarization ([sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx); voiceprints are compared in memory only, never uploaded or written to disk), with consistent numbering across the whole meeting and support for multiple people. Once speakers are separated, the cleanup model works out names from the content (self-introductions, people addressing each other, the host's introductions). Speakers it can identify are labelled by name; the rest are labelled Speaker A, Speaker B and so on (发言人 A / B…). When only one voice is heard, no label is added.
 
-- On first use, two models are downloaded to `~/Library/Application Support/MeetCap/models/` (about 34 MB in total), verified by sha256, and then run offline. If the download fails or is incomplete, recording and minutes work as usual; that meeting just has no speaker labels.
+- On first use, two models are downloaded to `~/Library/Application Support/Stenora/models/` (about 34 MB in total), verified by sha256, and then run offline. If the download fails or is incomplete, recording and minutes work as usual; that meeting just has no speaker labels.
 - For online meetings, only the meeting audio track is diarized, and the microphone track is you. In-person mode diarizes the microphone track.
 - When several people talk at once, or someone interjects for only a second or two, speech may be attributed to the wrong person or not split into its own paragraph. Names come from the model's reading of the content, so check them when it matters.
 - Add `--no-speakers` to turn this off.
@@ -144,7 +144,7 @@ The command line reads the models from settings by default (Auto if unset). Mode
 
 ## On-done hook
 
-To do something automatically after each meeting (file the minutes into your notes, send them somewhere), put an executable file at `~/Library/Application Support/MeetCap/on_done`:
+To do something automatically after each meeting (file the minutes into your notes, send them somewhere), put an executable file at `~/Library/Application Support/Stenora/on_done`:
 
 ```sh
 #!/bin/sh
@@ -152,13 +152,13 @@ To do something automatically after each meeting (file the minutes into your not
 cp "$1/minutes.md" ~/Documents/Notes/"$(basename "$1").md"
 ```
 
-Once the full minutes are written to disk, MeetCap runs it in the background with the meeting folder as its only argument. If the file does not exist, nothing happens. An error in the hook does not affect recording or minutes. Delete the file to turn it off.
+Once the full minutes are written to disk, Stenora runs it in the background with the meeting folder as its only argument. If the file does not exist, nothing happens. An error in the hook does not affect recording or minutes. Delete the file to turn it off.
 
 ## Privacy
 
 - The raw audio and speech recognition stay on your Mac. When AI is enabled, the transcript text is sent to the model you chose.
 - The command-line route runs in a temporary empty directory, with no tools and without loading your configuration, plugins or MCP servers.
-- API keys and other-AI settings are stored only on this Mac in `~/Library/Application Support/MeetCap/config.json` (permission 600, readable only by your account) and never enter the repository.
+- API keys and other-AI settings are stored only on this Mac in `~/Library/Application Support/Stenora/config.json` (permission 600, readable only by your account) and never enter the repository.
 - If an AI call fails, the raw transcript is kept as usual. Logs do not record transcript content.
 
 ## Tests
@@ -171,12 +171,12 @@ These cover only text processing and how model calls are assembled. They do not 
 
 ## License
 
-[PolyForm Noncommercial 1.0.0 plus one additional permission](LICENSE.md). You may use, modify and distribute MeetCap within these bounds:
+[PolyForm Noncommercial 1.0.0 plus one additional permission](LICENSE.md). You may use, modify and distribute Stenora within these bounds:
 
 - **Free for individuals, including at work.** If you decide yourself to install it on a computer you use, you can record work and client meetings with it. No license needed.
 - **Free for noncommercial purposes.** Study, research, hobby use, and use by schools, charities and government institutions.
 
-A separate commercial license is required for the following. Please [open an issue](https://github.com/HWY1dot0/meetcap/issues) to get in touch.
+A separate commercial license is required for the following. Please [open an issue](https://github.com/HWY1dot0/stenora/issues) to get in touch.
 
-- **Company deployment.** A company or organization installing, distributing or managing MeetCap for its staff, or requiring them to use it.
-- **Commercial offerings.** Offering MeetCap, or a product or service built on it, to others for a fee, or building it into a commercial product.
+- **Company deployment.** A company or organization installing, distributing or managing Stenora for its staff, or requiring them to use it.
+- **Commercial offerings.** Offering Stenora, or a product or service built on it, to others for a fee, or building it into a commercial product.

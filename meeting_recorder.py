@@ -44,8 +44,8 @@ INITIAL_PROMPT = ("美联储 议息会议 杰克逊霍尔 点阵图 缩表 期�
                   "Federal Reserve FOMC federal funds rate inflation labor market balance sheet basis points")
 MIC_DEV = "MacBook Pro Microphone"  # 内建麦(自己声音; 戴耳机时对方声音不外放, 此轨天然只有自己)
 DEFAULT_DIR = Path.home() / "Recordings" / "meetings"
-# MeetCap「设置…」写入; 命令行运行也读同一份
-CONFIG_FILE = Path.home() / "Library" / "Application Support" / "MeetCap" / "config.json"
+# Stenora「设置…」写入; 命令行运行也读同一份
+CONFIG_FILE = Path.home() / "Library" / "Application Support" / "Stenora" / "config.json"
 # 可选: 用户自备的可执行文件, 每场会议收尾后以会话目录为参数运行(如把纪要归档到笔记库)
 ON_DONE_HOOK = CONFIG_FILE.parent / "on_done"
 # 进行中的录音登记处, 让几场录音互相知道对方: <pid>.json = 场次信息;
@@ -1431,7 +1431,7 @@ def main():
                 if not cli:
                     problem = note
         if problem:
-            msg = f"{problem}, 本场只生成转录。打开 MeetCap 设置配置 AI 后即可出纪要。"
+            msg = f"{problem}, 本场只生成转录。打开 Stenora 设置配置 AI 后即可出纪要。"
             print(msg)
             notify("会议录音", msg)
             args.no_clean = True

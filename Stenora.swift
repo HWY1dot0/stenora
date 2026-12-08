@@ -1,4 +1,4 @@
-// MeetCap — 会议录音管线的菜单栏壳
+// Stenora — 会议录音管线的菜单栏壳
 // 点图标开录 / 停录, 菜单栏实时显示录音时长, 菜单内显示电平条。
 // 真正干活的是 meeting_recorder.py(独立进程, app 退出不影响录音)。
 // 编译打包: ./build_app.sh
@@ -48,10 +48,10 @@ final class RecorderVM: ObservableObject {
     private var timer: Timer?
     private let home = FileManager.default.homeDirectoryForCurrentUser
     // 管线脚本位置由 build_app.sh 在打包时写进 Info.plist(即仓库所在目录)
-    let script = Bundle.main.object(forInfoDictionaryKey: "MeetCapScript") as? String ?? ""
+    let script = Bundle.main.object(forInfoDictionaryKey: "StenoraScript") as? String ?? ""
     var scriptMissing: Bool { !FileManager.default.isExecutableFile(atPath: script) }
     // 管线在这里登记每场进行中的录音: <pid>.json
-    private var runDir: URL { home.appendingPathComponent("Library/Application Support/MeetCap/run") }
+    private var runDir: URL { home.appendingPathComponent("Library/Application Support/Stenora/run") }
 
     init() {
         reloadConfig()
@@ -128,7 +128,7 @@ final class RecorderVM: ObservableObject {
     }
 
     func reloadConfig() {
-        let cfg = MeetCapConfig.load()
+        let cfg = StenoraConfig.load()
         let dir = cfg["output_dir"] ?? ""
         recDir = dir.isEmpty ? Self.defaultDir : URL(fileURLWithPath: (dir as NSString).expandingTildeInPath)
         draftModel = cfg["draft_model"] ?? "auto"
@@ -266,9 +266,9 @@ struct Detection: Decodable {
 
 // MARK: - 设置(与 meeting_recorder.py 共用一份 JSON)
 
-enum MeetCapConfig {
+enum StenoraConfig {
     static let file = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/MeetCap/config.json")
+        .appendingPathComponent("Library/Application Support/Stenora/config.json")
 
     static func load() -> [String: String] {
         guard let data = try? Data(contentsOf: file),
@@ -399,7 +399,7 @@ struct SettingsView: View {
     ]
     // 让用户把这段话发给自己常用的 AI, 由它告诉用户该填什么
     private static let helpPrompt = """
-        我在用一个叫 MeetCap 的会议纪要工具，它能接任何「OpenAI 兼容」的 AI 接口。\
+        我在用一个叫 Stenora 的会议纪要工具，它能接任何「OpenAI 兼容」的 AI 接口。\
         我想用【在这里写你想用的 AI，比如 Kimi / DeepSeek / Gemini / 通义千问 / 智谱】。请告诉我：
         1. 去哪个网址注册、怎么一步步创建 API key；
         2. 它的 OpenAI 兼容接口地址（base URL）；
@@ -458,7 +458,7 @@ struct SettingsView: View {
                 Text("API Key(可选)")
             } footer: {
                 Text("填了哪家就直连该家 API、按量计费；留空则用本机已登录的 codex / claude 命令行。"
-                     + "Key 只保存在本机 ~/Library/Application Support/MeetCap/config.json，仅你的账户可读。")
+                     + "Key 只保存在本机 ~/Library/Application Support/Stenora/config.json，仅你的账户可读。")
                     .foregroundStyle(.secondary)
             }
             Section {
@@ -585,7 +585,7 @@ struct SettingsView: View {
     }
 
     private func load() {
-        let cfg = MeetCapConfig.load()
+        let cfg = StenoraConfig.load()
         outputDir = cfg["output_dir"] ?? ""
         speaker = cfg["speaker"] ?? ""
         openaiKey = cfg["openai_api_key"] ?? ""
@@ -623,7 +623,7 @@ struct SettingsView: View {
 
     private func save() {
         do {
-            try MeetCapConfig.save(["output_dir": outputDir, "speaker": speaker,
+            try StenoraConfig.save(["output_dir": outputDir, "speaker": speaker,
                                     "openai_api_key": openaiKey, "anthropic_api_key": anthropicKey,
                                     "custom_env": customEnv,
                                     "minutes_template": template, "vocab": vocab,
@@ -709,7 +709,7 @@ struct SettingsButton: View {
 // MARK: - App
 
 @main
-struct MeetCapApp: App {
+struct StenoraApp: App {
     @StateObject private var vm = RecorderVM()
 
     var body: some Scene {
@@ -781,7 +781,7 @@ struct MeetCapApp: App {
             Button("打开录音文件夹") { vm.openFolder() }
             SettingsButton()
             Divider()
-            Button("退出 MeetCap") { NSApplication.shared.terminate(nil) }
+            Button("退出 Stenora") { NSApplication.shared.terminate(nil) }
                 .keyboardShortcut("q")
         } label: {
             switch vm.state {

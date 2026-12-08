@@ -1,6 +1,6 @@
 Required Notice: Copyright (c) 2026 HWY1dot0 (https://github.com/HWY1dot0)
 
-MeetCap is licensed under the PolyForm Noncommercial License 1.0.0, reproduced unchanged below, together with the additional permission that follows.
+Stenora is licensed under the PolyForm Noncommercial License 1.0.0, reproduced unchanged below, together with the additional permission that follows.
 
 # Additional Permission: Individual Use at Work
 
@@ -15,7 +15,7 @@ This additional permission does not cover, and a separate commercial license fro
 
 Every other term of the PolyForm Noncommercial License 1.0.0, including Notices, Patent Defense, Violations, and No Liability, applies to use under this additional permission.
 
-To ask about a commercial license, open an issue at <https://github.com/HWY1dot0/meetcap/issues>.
+To ask about a commercial license, open an issue at <https://github.com/HWY1dot0/stenora/issues>.
 
 ---
 
